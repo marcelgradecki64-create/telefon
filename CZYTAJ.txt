@@ -1,0 +1,16 @@
+TELEFON - Fabric 26.2
+
+Budowanie (Windows):
+1. Zainstaluj JDK 25.
+2. Rozpakuj folder, otwórz w nim terminal i wpisz: gradlew.bat build
+   (Linux/Mac: chmod +x gradlew && ./gradlew build)
+3. Gotowy mod: build/libs/phonemod-1.0.0.jar
+
+Instalacja: Fabric Loader 0.19.3+ oraz Fabric API dla 26.2.
+Jar + Fabric API do folderu mods u KAŻDEGO gracza i na serwerze.
+(W grze "Otwórz do LAN" wystarczy, że mają go gracze.)
+
+Obsługa: telefon robisz z 7 sztabek żelaza, szyby i redstone:
+III / I szyba I / I redstone I
+Albo: /give @s phonemod:phone
+Klawisz K (do zmiany w sterowaniu) lub prawy przycisk myszy.
