@@ -37,9 +37,9 @@ public class PhoneClient implements ClientModInitializer {
         KeyMapping key = KeyMappingHelper.registerKeyMapping(
                 new KeyMapping("key.phonemod.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_K, category));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-            while (key.consumeClick()) open();
+            while (key.consumeClick()) openFromInventory();
         });
-        PhoneMod.openPhone = PhoneClient::open;
+        PhoneMod.openDevice = PhoneClient::open;
         ClientPlayNetworking.registerGlobalReceiver(Packet.TYPE, (p, context) ->
                 context.client().execute(() -> receive(p)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
@@ -49,13 +49,27 @@ public class PhoneClient implements ClientModInitializer {
         });
     }
 
-    static void open() {
+    static int device;
+    static int wallpaper;
+
+    static void openFromInventory() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        if (call == Call.NONE && !mc.player.getInventory().contains(s -> s.is(PhoneMod.PHONE))) {
-            mc.player.sendOverlayMessage(Component.literal("Nie masz telefonu!"));
-            return;
+        for (int i = 0; i < PhoneMod.DEVICES.length; i++) {
+            int d = i;
+            if (mc.player.getInventory().contains(s -> s.is(PhoneMod.DEVICES[d]))) {
+                open(d);
+                return;
+            }
         }
+        if (call != Call.NONE) open(device);
+        else mc.player.sendOverlayMessage(Component.literal("Nie masz telefonu ani komputera!"));
+    }
+
+    static void open(int d) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        device = d;
         status = "";
         send("list", "", "");
         mc.gui.setScreen(new PhoneScreen());

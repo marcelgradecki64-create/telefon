@@ -19,11 +19,13 @@ import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.IntConsumer;
 import java.util.stream.Collectors;
 
 public class PhoneMod implements ModInitializer {
-    public static Item PHONE;
-    public static Runnable openPhone = () -> {};
+    public static final String[] IDS = {"phone", "tablet", "laptop", "pc", "monitor", "tv"};
+    public static final Item[] DEVICES = new Item[IDS.length];
+    public static IntConsumer openDevice = d -> {};
 
     /** Kto do kogo dzwoni i kto z kim rozmawia. */
     private static final Map<String, String> ringing = new HashMap<>();
@@ -31,14 +33,17 @@ public class PhoneMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("phonemod", "phone"));
-        PHONE = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)) {
-            @Override
-            public InteractionResult use(Level level, Player player, InteractionHand hand) {
-                if (level.isClientSide()) openPhone.run();
-                return InteractionResult.SUCCESS;
-            }
-        });
+        for (int i = 0; i < IDS.length; i++) {
+            final int device = i;
+            ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("phonemod", IDS[i]));
+            DEVICES[i] = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)) {
+                @Override
+                public InteractionResult use(Level level, Player player, InteractionHand hand) {
+                    if (level.isClientSide()) openDevice.accept(device);
+                    return InteractionResult.SUCCESS;
+                }
+            });
+        }
 
         PayloadTypeRegistry.serverboundPlay().register(Packet.TYPE, Packet.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Packet.TYPE, Packet.CODEC);
