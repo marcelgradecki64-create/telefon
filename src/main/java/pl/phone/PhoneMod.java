@@ -29,6 +29,8 @@ public class PhoneMod implements ModInitializer {
     public static final String[] IDS = {"phone", "tablet", "laptop", "pc", "monitor", "tv"};
     public static final Item[] DEVICES = new Item[IDS.length];
     public static IntConsumer openDevice = d -> {};
+    public static Runnable openRemote = () -> {};
+    public static java.util.function.Consumer<Boolean> cableInfo = ok -> {};
     public static Runnable noPc = () -> {};
 
     /** Kto do kogo dzwoni i kto z kim rozmawia. */
@@ -50,6 +52,14 @@ public class PhoneMod implements ModInitializer {
         }
         for (int i = 2; i < 6; i++) DEVICES[i] = block(IDS[i], i);
         block("cable", -1);
+        ResourceKey<Item> remote = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("phonemod", "remote"));
+        Registry.register(BuiltInRegistries.ITEM, remote, new Item(new Item.Properties().setId(remote).stacksTo(1)) {
+            @Override
+            public InteractionResult use(Level level, Player player, InteractionHand hand) {
+                if (level.isClientSide()) openRemote.run();
+                return InteractionResult.SUCCESS;
+            }
+        });
         block("keyboard", -2);
         block("mouse", -3);
 

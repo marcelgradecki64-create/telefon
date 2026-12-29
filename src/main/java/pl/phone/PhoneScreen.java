@@ -51,6 +51,10 @@ public class PhoneScreen extends Screen {
     protected void init() {
         W = Math.min(width - 16, SIZES[PhoneClient.device][0]);
         H = Math.min(height - 24, SIZES[PhoneClient.device][1]);
+        if (app.equals("video") && PhoneClient.device == 5 && PhoneClient.call == PhoneClient.Call.NONE) {
+            W = width - 16;
+            H = height - 24;
+        }
         left = (width - W) / 2;
         top = (height - H) / 2;
         nick = null;
@@ -121,6 +125,15 @@ public class PhoneScreen extends Screen {
                         });
                         button("YouTube", 20 + 2 * third, H - 27, third, () ->
                                 net.minecraft.util.Util.getPlatform().openUri(java.net.URI.create("https://www.youtube.com")));
+                        button("Pauza", 10, H - 71, third, () -> {
+                            if (hasVideo()) Video.pause();
+                        });
+                        button("Ciszej", 15 + third, H - 71, third, () -> {
+                            if (hasVideo()) Video.volume(-10);
+                        });
+                        button("Głośniej", 20 + 2 * third, H - 71, third, () -> {
+                            if (hasVideo()) Video.volume(10);
+                        });
                         setInitialFocus(input);
                     }
                     case "Kółko i krzyżyk" -> {
@@ -140,18 +153,16 @@ public class PhoneScreen extends Screen {
         }
     }
 
-    private static boolean hasVideo() {
+    PhoneScreen(String start) {
+        this();
+        app = start;
+    }
+
+    static boolean hasVideo() {
         return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("watermedia");
     }
 
-    @Override
-    public void removed() {
-        if (hasVideo()) Video.stop();
-        super.removed();
-    }
-
     private void show(String next) {
-        if (app.equals("video") && hasVideo()) Video.stop();
         app = next;
         draft = "";
         input = null;
@@ -337,7 +348,7 @@ public class PhoneScreen extends Screen {
             g.centeredText(font, state, mid, top + 34, 0xFF88FF88);
             if (PhoneClient.video && PhoneClient.call == PhoneClient.Call.ACTIVE) video(g, mouseX, mouseY);
         } else if (app.equals("video")) {
-            int vw = W - 20, vh = Math.min(H - 87, vw * 9 / 16);
+            int vw = W - 20, vh = Math.min(H - 109, vw * 9 / 16);
             vw = vh * 16 / 9;
             g.fill(mid - vw / 2, top + 34, mid + vw / 2, top + 34 + vh, 0xFF000000);
             String info = hasVideo() ? Video.draw(g, mid - vw / 2, top + 34, vw, vh) : "Brak moda WATERMeDIA";

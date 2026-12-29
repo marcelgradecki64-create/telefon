@@ -41,6 +41,13 @@ public class PhoneClient implements ClientModInitializer {
             while (key.consumeClick()) openFromInventory();
         });
         PhoneMod.openDevice = PhoneClient::open;
+        PhoneMod.openRemote = () -> {
+            device = 5;
+            status = "";
+            Minecraft.getInstance().gui.setScreen(new PhoneScreen("video"));
+        };
+        PhoneMod.cableInfo = ok -> Minecraft.getInstance().player.sendOverlayMessage(
+                Component.literal(ok ? "§aKabel podłączony do PC" : "§cKabel nie ma połączenia z PC"));
         PhoneMod.noPc = () -> Minecraft.getInstance().player.sendOverlayMessage(
                 Component.literal("Brak sygnału! Połącz monitor kablem z PC"));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("phonemod", "call"), (g, delta) -> CallHud.draw(g));
@@ -48,6 +55,7 @@ public class PhoneClient implements ClientModInitializer {
                 context.client().execute(() -> receive(p)));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             endLocal();
+            if (PhoneScreen.hasVideo()) Video.stop();
             chats.clear();
             online.clear();
         });

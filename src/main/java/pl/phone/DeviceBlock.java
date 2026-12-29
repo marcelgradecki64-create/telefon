@@ -42,6 +42,10 @@ public class DeviceBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (device == -1 && player.getMainHandItem().isEmpty()) {
+            if (level.isClientSide()) PhoneMod.cableInfo.accept(hasPc(level, pos));
+            return InteractionResult.SUCCESS;
+        }
         if (device < 0) return InteractionResult.PASS;
         if (level.isClientSide()) {
             if (device == 4 && !hasPc(level, pos)) PhoneMod.noPc.run();
