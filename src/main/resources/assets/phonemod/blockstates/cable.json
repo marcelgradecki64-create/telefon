@@ -1,1 +1,1 @@
-{"variants": {"facing=north": {"model": "phonemod:block/cable", "y": 0}, "facing=east": {"model": "phonemod:block/cable", "y": 90}, "facing=south": {"model": "phonemod:block/cable", "y": 180}, "facing=west": {"model": "phonemod:block/cable", "y": 270}}}
+{"variants": {"facing=north": {"model": "phonemod:block/cable"}, "facing=east": {"model": "phonemod:block/cable"}, "facing=south": {"model": "phonemod:block/cable"}, "facing=west": {"model": "phonemod:block/cable"}}}

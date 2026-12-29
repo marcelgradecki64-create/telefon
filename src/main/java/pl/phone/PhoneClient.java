@@ -41,6 +41,8 @@ public class PhoneClient implements ClientModInitializer {
             while (key.consumeClick()) openFromInventory();
         });
         PhoneMod.openDevice = PhoneClient::open;
+        PhoneMod.noPc = () -> Minecraft.getInstance().player.sendOverlayMessage(
+                Component.literal("Brak sygnału! Połącz monitor kablem z PC"));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("phonemod", "call"), (g, delta) -> CallHud.draw(g));
         ClientPlayNetworking.registerGlobalReceiver(Packet.TYPE, (p, context) ->
                 context.client().execute(() -> receive(p)));

@@ -29,6 +29,7 @@ public class PhoneMod implements ModInitializer {
     public static final String[] IDS = {"phone", "tablet", "laptop", "pc", "monitor", "tv"};
     public static final Item[] DEVICES = new Item[IDS.length];
     public static IntConsumer openDevice = d -> {};
+    public static Runnable noPc = () -> {};
 
     /** Kto do kogo dzwoni i kto z kim rozmawia. */
     private static final Map<String, String> ringing = new HashMap<>();
@@ -48,6 +49,7 @@ public class PhoneMod implements ModInitializer {
             });
         }
         for (int i = 3; i < 6; i++) DEVICES[i] = block(IDS[i], i);
+        block("cable", -1);
 
         PayloadTypeRegistry.serverboundPlay().register(Packet.TYPE, Packet.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Packet.TYPE, Packet.CODEC);
