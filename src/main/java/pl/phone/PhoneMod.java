@@ -16,9 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.Level;
 
@@ -41,14 +39,6 @@ public class PhoneMod implements ModInitializer {
         for (int i = 0; i < 3; i++) {
             final int device = i;
             ResourceKey<Item> key = itemKey(IDS[i]);
-            if (i >= 3) { // pc, monitor, tv stawia się jako bloki
-                ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, key.identifier());
-                Block block = Registry.register(BuiltInRegistries.BLOCK, blockKey,
-                        new DeviceBlock(i, BlockBehaviour.Properties.of().setId(blockKey).strength(1.0f).noOcclusion()));
-                DEVICES[i] = Registry.register(BuiltInRegistries.ITEM, key,
-                        new BlockItem(block, new Item.Properties().setId(key)));
-                continue;
-            }
             DEVICES[i] = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)) {
                 @Override
                 public InteractionResult use(Level level, Player player, InteractionHand hand) {
@@ -58,7 +48,6 @@ public class PhoneMod implements ModInitializer {
             });
         }
         for (int i = 3; i < 6; i++) DEVICES[i] = block(IDS[i], i);
-        block("cable", -1);
 
         PayloadTypeRegistry.serverboundPlay().register(Packet.TYPE, Packet.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Packet.TYPE, Packet.CODEC);
@@ -75,7 +64,7 @@ public class PhoneMod implements ModInitializer {
     private static Item block(String id, int device) {
         var blockKey = ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("phonemod", id));
         var block = Registry.register(BuiltInRegistries.BLOCK, blockKey,
-                new DeviceBlock(BlockBehaviour.Properties.of().setId(blockKey).strength(0.5f).noOcclusion(), device));
+                new DeviceBlock(device, BlockBehaviour.Properties.of().setId(blockKey).strength(1.0f).noOcclusion()));
         ResourceKey<Item> key = itemKey(id);
         return Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(block, new Item.Properties().setId(key)));
     }
