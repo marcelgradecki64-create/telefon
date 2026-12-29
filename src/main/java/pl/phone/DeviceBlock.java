@@ -36,13 +36,13 @@ public class DeviceBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (device == -1) return Block.box(0, 0, 0, 16, 2, 16);
+        if (device < 0) return Block.box(0, 0, 0, 16, 2, 16);
         return Block.box(1, 0, 1, 15, 15, 15);
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (device == -1) return InteractionResult.PASS;
+        if (device < 0) return InteractionResult.PASS;
         if (level.isClientSide()) {
             if (device == 4 && !hasPc(level, pos)) PhoneMod.noPc.run();
             else PhoneMod.openDevice.accept(device);

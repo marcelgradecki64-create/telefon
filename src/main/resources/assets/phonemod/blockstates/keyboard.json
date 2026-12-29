@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "phonemod:block/keyboard", "y": 0}, "facing=east": {"model": "phonemod:block/keyboard", "y": 90}, "facing=south": {"model": "phonemod:block/keyboard", "y": 180}, "facing=west": {"model": "phonemod:block/keyboard", "y": 270}}}

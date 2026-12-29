@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "phonemod:block/laptop", "y": 0}, "facing=east": {"model": "phonemod:block/laptop", "y": 90}, "facing=south": {"model": "phonemod:block/laptop", "y": 180}, "facing=west": {"model": "phonemod:block/laptop", "y": 270}}}

@@ -75,8 +75,12 @@ public class PhoneScreen extends Screen {
                     case "chat" -> chatView();
                     case "home" -> {
                         int bw = (W - 30) / 2;
-                        button("✉ Kontakty", 10, H - 82, bw, () -> show("contacts"));
-                        button("Google", 20 + bw, H - 82, bw, () -> show("google"));
+                        if (PhoneClient.device == 5) {
+                            button("▶ Filmy i wideo", 10, H - 82, W - 20, () -> show("google"));
+                        } else {
+                            button("✉ Kontakty", 10, H - 82, bw, () -> show("contacts"));
+                            button("Google i filmy", 20 + bw, H - 82, bw, () -> show("google"));
+                        }
                         button("App Store", 10, H - 56, bw, () -> show("store"));
                         button("★ Tapeta", 20 + bw, H - 56, bw, () -> PhoneClient.wallpaper = (PhoneClient.wallpaper + 1) % WALLS.length);
                         if (PhoneClient.apps.contains("Snake")) button("Snake", 10, H - 30, bw, () -> {
@@ -98,7 +102,8 @@ public class PhoneScreen extends Screen {
                     case "google" -> {
                         input = addRenderableWidget(new EditBox(font, left + 10, top + 60, W - 20, 18, Component.literal("Szukaj")));
                         input.setMaxLength(100);
-                        button("Szukaj w przeglądarce", 10, 84, W - 20, this::search);
+                        if (PhoneClient.device != 5) button("Szukaj w Google", 10, 84, W - 20, this::search);
+                        button("▶ Szukaj filmów (YouTube)", 10, 106, W - 20, this::searchVideo);
                         setInitialFocus(input);
                     }
                     case "Kółko i krzyżyk" -> {
@@ -134,8 +139,16 @@ public class PhoneScreen extends Screen {
     private boolean dead;
 
     private void search() {
+        open("https://www.google.com/search?q=");
+    }
+
+    private void searchVideo() {
+        open("https://www.youtube.com/results?search_query=");
+    }
+
+    private void open(String base) {
         String query = java.net.URLEncoder.encode(input.getValue(), java.nio.charset.StandardCharsets.UTF_8);
-        net.minecraft.util.Util.getPlatform().openUri(java.net.URI.create("https://www.google.com/search?q=" + query));
+        net.minecraft.util.Util.getPlatform().openUri(java.net.URI.create(base + query));
     }
 
     private boolean won(char c) {
@@ -255,7 +268,8 @@ public class PhoneScreen extends Screen {
         }
         if (input != null && input.isFocused()
                 && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER)) {
-            if (app.equals("google")) search();
+            if (app.equals("google") && PhoneClient.device == 5) searchVideo();
+            else if (app.equals("google")) search();
             else sendMessage();
             return true;
         }

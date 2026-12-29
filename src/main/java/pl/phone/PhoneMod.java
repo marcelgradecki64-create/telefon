@@ -37,7 +37,7 @@ public class PhoneMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 2; i++) {
             final int device = i;
             ResourceKey<Item> key = itemKey(IDS[i]);
             DEVICES[i] = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)) {
@@ -48,8 +48,10 @@ public class PhoneMod implements ModInitializer {
                 }
             });
         }
-        for (int i = 3; i < 6; i++) DEVICES[i] = block(IDS[i], i);
+        for (int i = 2; i < 6; i++) DEVICES[i] = block(IDS[i], i);
         block("cable", -1);
+        block("keyboard", -2);
+        block("mouse", -3);
 
         PayloadTypeRegistry.serverboundPlay().register(Packet.TYPE, Packet.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Packet.TYPE, Packet.CODEC);
