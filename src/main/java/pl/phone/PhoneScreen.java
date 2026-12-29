@@ -76,7 +76,7 @@ public class PhoneScreen extends Screen {
                     case "home" -> {
                         int bw = (W - 30) / 2;
                         if (PhoneClient.device == 5) {
-                            button("▶ Filmy i wideo", 10, H - 82, W - 20, () -> show("google"));
+                            button("▶ Filmy i wideo", 10, H - 82, W - 20, () -> show("video"));
                         } else {
                             button("✉ Kontakty", 10, H - 82, bw, () -> show("contacts"));
                             button("Google i filmy", 20 + bw, H - 82, bw, () -> show("google"));
@@ -104,6 +104,23 @@ public class PhoneScreen extends Screen {
                         input.setMaxLength(100);
                         if (PhoneClient.device != 5) button("Szukaj w Google", 10, 84, W - 20, this::search);
                         button("▶ Szukaj filmów (YouTube)", 10, 106, W - 20, this::searchVideo);
+                        button("Odtwarzacz (wklej link)", 10, 128, W - 20, () -> show("video"));
+                        setInitialFocus(input);
+                    }
+                    case "video" -> {
+                        input = addRenderableWidget(new EditBox(font, left + 10, top + H - 49, W - 20, 18, Component.literal("Link")));
+                        input.setMaxLength(300);
+                        input.setValue(draft);
+                        int third = (W - 30) / 3;
+                        button("Odtwórz", 10, H - 27, third, () -> {
+                            if (!hasVideo()) PhoneClient.status = "Zainstaluj WATERMeDIA i WATERMeDIA: Binaries";
+                            else if (!input.getValue().isBlank()) Video.play(input.getValue().trim());
+                        });
+                        button("Stop", 15 + third, H - 27, third, () -> {
+                            if (hasVideo()) Video.stop();
+                        });
+                        button("YouTube", 20 + 2 * third, H - 27, third, () ->
+                                net.minecraft.util.Util.getPlatform().openUri(java.net.URI.create("https://www.youtube.com")));
                         setInitialFocus(input);
                     }
                     case "Kółko i krzyżyk" -> {
@@ -123,7 +140,18 @@ public class PhoneScreen extends Screen {
         }
     }
 
+    private static boolean hasVideo() {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("watermedia");
+    }
+
+    @Override
+    public void removed() {
+        if (hasVideo()) Video.stop();
+        super.removed();
+    }
+
     private void show(String next) {
+        if (app.equals("video") && hasVideo()) Video.stop();
         app = next;
         draft = "";
         input = null;
@@ -292,6 +320,7 @@ public class PhoneScreen extends Screen {
             case "contacts" -> "Kontakty";
             case "chat" -> chat;
             case "google" -> "Google";
+            case "video" -> "Filmy";
             case "store" -> "App Store";
             case "Snake" -> "Snake (strzałki)";
             case "Kółko i krzyżyk" -> "Kółko i krzyżyk";
@@ -307,6 +336,12 @@ public class PhoneScreen extends Screen {
             };
             g.centeredText(font, state, mid, top + 34, 0xFF88FF88);
             if (PhoneClient.video && PhoneClient.call == PhoneClient.Call.ACTIVE) video(g, mouseX, mouseY);
+        } else if (app.equals("video")) {
+            int vw = W - 20, vh = Math.min(H - 87, vw * 9 / 16);
+            vw = vh * 16 / 9;
+            g.fill(mid - vw / 2, top + 34, mid + vw / 2, top + 34 + vh, 0xFF000000);
+            String info = hasVideo() ? Video.draw(g, mid - vw / 2, top + 34, vw, vh) : "Brak moda WATERMeDIA";
+            if (info != null) g.centeredText(font, info, mid, top + 34 + vh / 2, 0xFFFFFFFF);
         } else if (app.equals("chat")) {
             g.fill(left + 6, top + 34, left + W - 6, top + H - 55, 0x88000000);
             var lines = PhoneClient.chats.getOrDefault(chat, List.of()).stream()
