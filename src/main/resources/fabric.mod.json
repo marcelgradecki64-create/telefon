@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "phonemod",
+  "version": "1.0.0",
+  "name": "Telefon",
+  "description": "Telefon z SMS, rozmowami i wideorozmowami",
+  "environment": "*",
+  "entrypoints": { "main": ["pl.phone.PhoneMod"], "client": ["pl.phone.PhoneClient"] },
+  "depends": { "fabricloader": ">=0.19.3", "minecraft": "~26.2", "java": ">=25", "fabric-api": "*" }
+}
