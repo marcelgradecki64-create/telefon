@@ -76,11 +76,41 @@ public class PhoneScreen extends Screen {
                     case "home" -> {
                         int bw = (W - 30) / 2;
                         button("✉ Kontakty", 10, H - 82, bw, () -> show("contacts"));
-                        button("⌚ Zegar", 20 + bw, H - 82, bw, () -> show("clock"));
-                        button("★ Tapeta", 10, H - 56, bw, () -> {
-                            PhoneClient.wallpaper = (PhoneClient.wallpaper + 1) % WALLS.length;
+                        button("Google", 20 + bw, H - 82, bw, () -> show("google"));
+                        button("App Store", 10, H - 56, bw, () -> show("store"));
+                        button("★ Tapeta", 20 + bw, H - 56, bw, () -> PhoneClient.wallpaper = (PhoneClient.wallpaper + 1) % WALLS.length);
+                        if (PhoneClient.apps.contains("Snake")) button("Snake", 10, H - 30, bw, () -> {
+                            newSnake();
+                            show("Snake");
                         });
-                        button("✖ Zamknij", 20 + bw, H - 56, bw, this::onClose);
+                        if (PhoneClient.apps.contains("Kółko i krzyżyk")) button("Kółko i krzyżyk", 20 + bw, H - 30, bw, () -> show("Kółko i krzyżyk"));
+                    }
+                    case "store" -> {
+                        int y = 50;
+                        for (String name : List.of("Snake", "Kółko i krzyżyk")) {
+                            button((PhoneClient.apps.contains(name) ? "Usuń: " : "Pobierz: ") + name, 10, y, W - 20, () -> {
+                                PhoneClient.toggleApp(name);
+                                rebuildWidgets();
+                            });
+                            y += 22;
+                        }
+                    }
+                    case "google" -> {
+                        input = addRenderableWidget(new EditBox(font, left + 10, top + 60, W - 20, 18, Component.literal("Szukaj")));
+                        input.setMaxLength(100);
+                        button("Szukaj w przeglądarce", 10, 84, W - 20, this::search);
+                        setInitialFocus(input);
+                    }
+                    case "Kółko i krzyżyk" -> {
+                        for (int i = 0; i < 9; i++) {
+                            int cell = i;
+                            button(board[i] == ' ' ? "" : String.valueOf(board[i]), W / 2 - 33 + i % 3 * 22, 50 + i / 3 * 22, 20, () -> move(cell));
+                        }
+                        button("Nowa gra", W / 2 - 40, 124, 80, () -> {
+                            java.util.Arrays.fill(board, ' ');
+                            PhoneClient.status = "";
+                            rebuildWidgets();
+                        });
                     }
                     default -> {}
                 }
@@ -96,6 +126,59 @@ public class PhoneScreen extends Screen {
         PhoneClient.status = "";
         if (next.equals("contacts")) PhoneClient.send("list", "", "");
         rebuildWidgets();
+    }
+
+    private final char[] board = "         ".toCharArray();
+    private final java.util.ArrayDeque<Integer> snake = new java.util.ArrayDeque<>();
+    private int dx, dy, food, ticks;
+    private boolean dead;
+
+    private void search() {
+        String query = java.net.URLEncoder.encode(input.getValue(), java.nio.charset.StandardCharsets.UTF_8);
+        net.minecraft.util.Util.getPlatform().openUri(java.net.URI.create("https://www.google.com/search?q=" + query));
+    }
+
+    private boolean won(char c) {
+        int[][] lines = {{0, 1, 2}, {3, 4, 5}, {6, 7, 8}, {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, {0, 4, 8}, {2, 4, 6}};
+        for (int[] l : lines) if (board[l[0]] == c && board[l[1]] == c && board[l[2]] == c) return true;
+        return false;
+    }
+
+    private void move(int cell) {
+        if (board[cell] != ' ' || won('X') || won('O')) return;
+        board[cell] = 'X';
+        var free = java.util.stream.IntStream.range(0, 9).filter(i -> board[i] == ' ').toArray();
+        if (won('X')) PhoneClient.status = "Wygrałeś!";
+        else if (free.length == 0) PhoneClient.status = "Remis";
+        else {
+            board[free[(int) (Math.random() * free.length)]] = 'O';
+            if (won('O')) PhoneClient.status = "Przegrałeś";
+        }
+        rebuildWidgets();
+    }
+
+    // Snake: plansza 16x12, pole = y * 16 + x
+    private void newSnake() {
+        snake.clear();
+        snake.add(5 * 16 + 4);
+        dx = 1;
+        dy = 0;
+        food = 5 * 16 + 10;
+        dead = false;
+    }
+
+    @Override
+    public void tick() {
+        if (!app.equals("Snake") || PhoneClient.call != PhoneClient.Call.NONE || dead || ++ticks % 4 != 0) return;
+        int x = snake.getFirst() % 16 + dx, y = snake.getFirst() / 16 + dy, next = y * 16 + x;
+        if (x < 0 || x > 15 || y < 0 || y > 11 || snake.contains(next)) {
+            dead = true;
+            return;
+        }
+        snake.addFirst(next);
+        if (next != food) snake.removeLast();
+        else do food = (int) (Math.random() * 192);
+        while (snake.contains(food));
     }
 
     private void contactList() {
@@ -163,9 +246,17 @@ public class PhoneScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (app.equals("Snake") && event.key() >= GLFW.GLFW_KEY_RIGHT && event.key() <= GLFW.GLFW_KEY_UP) {
+            if (event.key() == GLFW.GLFW_KEY_RIGHT && dx == 0) { dx = 1; dy = 0; }
+            if (event.key() == GLFW.GLFW_KEY_LEFT && dx == 0) { dx = -1; dy = 0; }
+            if (event.key() == GLFW.GLFW_KEY_DOWN && dy == 0) { dx = 0; dy = 1; }
+            if (event.key() == GLFW.GLFW_KEY_UP && dy == 0) { dx = 0; dy = -1; }
+            return true;
+        }
         if (input != null && input.isFocused()
                 && (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_KP_ENTER)) {
-            sendMessage();
+            if (app.equals("google")) search();
+            else sendMessage();
             return true;
         }
         return super.keyPressed(event);
@@ -186,7 +277,10 @@ public class PhoneScreen extends Screen {
         String title = inCall ? PhoneClient.partner : switch (app) {
             case "contacts" -> "Kontakty";
             case "chat" -> chat;
-            case "clock" -> "Zegar";
+            case "google" -> "Google";
+            case "store" -> "App Store";
+            case "Snake" -> "Snake (strzałki)";
+            case "Kółko i krzyżyk" -> "Kółko i krzyżyk";
             default -> "Witaj, " + minecraft.player.getGameProfile().name();
         };
         g.centeredText(font, title, mid, top + 21, 0xFFFFFFFF);
@@ -208,7 +302,13 @@ public class PhoneScreen extends Screen {
                 g.text(font, line, left + 10, y, 0xFFFFFFFF);
                 y += 10;
             }
-        } else if (app.equals("home") || app.equals("clock")) {
+        } else if (app.equals("Snake")) {
+            int ox = mid - 64, oy = top + 40;
+            g.fill(ox, oy, ox + 128, oy + 96, 0xFF000000);
+            for (int p : snake) g.fill(ox + p % 16 * 8, oy + p / 16 * 8, ox + p % 16 * 8 + 7, oy + p / 16 * 8 + 7, 0xFF55FF55);
+            g.fill(ox + food % 16 * 8, oy + food / 16 * 8, ox + food % 16 * 8 + 7, oy + food / 16 * 8 + 7, 0xFFFF5555);
+            g.centeredText(font, (dead ? "Koniec! " : "Punkty: ") + (snake.size() - 1), mid, oy + 102, 0xFFFFFFFF);
+        } else if (app.equals("home")) {
             g.centeredText(font, "§l" + clock, mid, top + 52, 0xFFFFFFFF);
             g.centeredText(font, java.time.LocalDate.now().toString(), mid, top + 66, 0xFFCCCCCC);
         }

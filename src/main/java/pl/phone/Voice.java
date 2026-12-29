@@ -24,6 +24,7 @@ public final class Voice {
             try (TargetDataLine mic = AudioSystem.getTargetDataLine(FORMAT)) {
                 mic.open(FORMAT, 5120);
                 mic.start();
+                PhoneClient.status("Mikrofon działa");
                 byte[] buf = new byte[1280];
                 while (id == session) {
                     int n = mic.read(buf, 0, buf.length);
